@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Caretaker Dashboard | NeuroScreen{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="section-eyebrow mb-1"><i class="bi bi-heart-pulse"></i> CARETAKER OVERVIEW</div>
+    <h4>Welcome, {{ request.user.get_full_name|default:request.user.username }}</h4>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Total Patients</div>
+            <div class="stat-value" style="color: var(--primary);">{{ total_patients }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">High Risk Patients</div>
+            <div class="stat-value" style="color: var(--danger);">{{ high_risk_patients }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Pending Reviews</div>
+            <div class="stat-value" style="color: var(--accent);">{{ pending_reviews }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        Recent Patient Activity
+        <a href="{% url 'caretaker:patient_list' %}" class="btn btn-sm btn-outline-primary">View All Patients</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th>Patient</th><th>Screening</th><th>Date</th><th>Risk</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for row in patient_activity %}
+                    <tr>
+                        <td class="d-flex align-items-center gap-2">
+                            <div class="avatar-circle" style="width:34px; height:34px; font-size:.85rem;">
+                                {{ row.patient.username|first|upper }}
+                            </div>
+                            {{ row.patient.get_full_name|default:row.patient.username }}
+                        </td>
+                        <td>{{ row.assessment.get_assessment_type_display }}</td>
+                        <td>{{ row.assessment.created_at|date:"d M Y" }}</td>
+                        <td>
+                            <span class="badge
+                                {% if row.assessment.risk_level == 'high' %}risk-badge-high
+                                {% elif row.assessment.risk_level == 'moderate' %}risk-badge-moderate
+                                {% else %}risk-badge-low{% endif %}">
+                                {{ row.assessment.get_risk_level_display }}
+                            </span>
+                        </td>
+                        <td><a href="{% url 'caretaker:patient_detail' row.patient.id %}" class="btn btn-sm btn-outline-primary">View</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5">
+                        <div class="empty-state"><i class="bi bi-inbox"></i>No recent screenings from your patients.</div>
+                    </td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

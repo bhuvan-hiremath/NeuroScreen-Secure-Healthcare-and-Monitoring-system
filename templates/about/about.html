@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}About | NeuroScreen{% endblock %}
+
+{% block content %}
+<div class="page-header text-center">
+    <div class="section-eyebrow mb-2"><i class="bi bi-info-circle"></i> ABOUT THE SYSTEM</div>
+    <h1>AI-Assisted Neurological Risk Screening</h1>
+    <p class="text-muted-soft col-lg-8 mx-auto">
+        NeuroScreen combines a trained machine learning model with guided clinical questionnaires to support
+        earlier awareness of Parkinson's and Alzheimer's risk factors — without replacing professional diagnosis.
+    </p>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-3 col-6">
+        <div class="card h-100 text-center p-4">
+            <i class="bi bi-image fs-3 mb-2" style="color: var(--primary);"></i>
+            <h6 class="fw-semibold mb-2">1. Image Input</h6>
+            <p class="small text-muted-soft mb-0">A spiral or wave drawing is uploaded and normalized for analysis.</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card h-100 text-center p-4">
+            <i class="bi bi-diagram-2 fs-3 mb-2" style="color: #7c3aed;"></i>
+            <h6 class="fw-semibold mb-2">2. Feature Extraction</h6>
+            <p class="small text-muted-soft mb-0">The model extracts tremor and motion-relevant patterns from the drawing.</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card h-100 text-center p-4">
+            <i class="bi bi-cpu fs-3 mb-2" style="color: var(--accent);"></i>
+            <h6 class="fw-semibold mb-2">3. Risk Estimation</h6>
+            <p class="small text-muted-soft mb-0">Extracted features and questionnaire responses are mapped to a risk score.</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card h-100 text-center p-4">
+            <i class="bi bi-clipboard2-check fs-3 mb-2" style="color: var(--danger);"></i>
+            <h6 class="fw-semibold mb-2">4. Result & Review</h6>
+            <p class="small text-muted-soft mb-0">Results are classified, flagged, and made available for doctor review.</p>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mb-4">
+    <div class="section-eyebrow mb-2"><i class="bi bi-layers"></i> PLATFORM FEATURES</div>
+    <h2 class="fw-bold">What NeuroScreen Offers</h2>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-4">
+            <i class="bi bi-pencil-fill mb-3" style="font-size:1.5rem; color: var(--primary);"></i>
+            <h6 class="fw-semibold mb-2">Drawing-Based Screening</h6>
+            <p class="text-muted-soft small mb-0">Upload a spiral or wave for AI-assisted Parkinson's screening.</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-4">
+            <i class="bi bi-clipboard2-data mb-3" style="font-size:1.5rem; color: #7c3aed;"></i>
+            <h6 class="fw-semibold mb-2">Confidence-Scored Results</h6>
+            <p class="text-muted-soft small mb-0">Every result includes a confidence score, not just a label.</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-4">
+            <i class="bi bi-exclamation-triangle mb-3" style="font-size:1.5rem; color: var(--danger);"></i>
+            <h6 class="fw-semibold mb-2">Risk Flagging</h6>
+            <p class="text-muted-soft small mb-0">Results are flagged with a clear risk level and next-step guidance.</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-4">
+            <i class="bi bi-bar-chart-line mb-3" style="font-size:1.5rem; color: var(--accent);"></i>
+            <h6 class="fw-semibold mb-2">Analytics Dashboard</h6>
+            <p class="text-muted-soft small mb-0">Doctors can track risk distribution and volume at a glance.</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-4">
+            <i class="bi bi-clock-history mb-3" style="font-size:1.5rem; color: var(--primary);"></i>
+            <h6 class="fw-semibold mb-2">Searchable History</h6>
+            <p class="text-muted-soft small mb-0">Every screening is logged and reviewable at any time.</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-4">
+            <i class="bi bi-people mb-3" style="font-size:1.5rem; color: #7c3aed;"></i>
+            <h6 class="fw-semibold mb-2">Care Team Coordination</h6>
+            <p class="text-muted-soft small mb-0">Patients, caretakers, and doctors stay connected around each result.</p>
+        </div>
+    </div>
+</div>
+
+<div class="text-center">
+    <a href="{% url 'signup' %}" class="btn btn-gradient btn-lg">
+        <i class="bi bi-file-earmark-medical me-2"></i>Get Started
+    </a>
+</div>
+{% endblock %}

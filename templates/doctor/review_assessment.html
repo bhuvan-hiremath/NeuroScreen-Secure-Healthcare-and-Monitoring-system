@@ -1,0 +1,70 @@
+<!-- templates/doctor/review_assessment.html -->
+{% extends "base.html" %}
+{% block title %}Review Assessment | NeuroScreen{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="page-header">
+            <div class="section-eyebrow mb-1"><i class="bi bi-clipboard2-check"></i> CLINICAL REVIEW</div>
+            <h4>Review Assessment</h4>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-borderless mb-4">
+                    <tr><th class="text-muted-soft" style="width:200px;">Patient</th><td>{{ assessment.user.get_full_name|default:assessment.user.username }}</td></tr>
+                    <tr><th class="text-muted-soft">Assessment Type</th><td>{{ assessment.get_assessment_type_display }}</td></tr>
+                    <tr><th class="text-muted-soft">Date</th><td>{{ assessment.created_at }}</td></tr>
+                    <tr><th class="text-muted-soft">Model Result</th>
+                        <td>
+                            <span class="badge
+                                {% if assessment.risk_level == 'high' %}risk-badge-high
+                                {% elif assessment.risk_level == 'moderate' %}risk-badge-moderate
+                                {% else %}risk-badge-low{% endif %}">
+                                {{ assessment.get_risk_level_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr><th class="text-muted-soft">Confidence</th><td>{% if assessment.confidence %}{% widthratio assessment.confidence 1 100 %}%{% else %}—{% endif %}</td></tr>
+                </table>
+
+                {% if assessment.image %}
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold d-block">Uploaded Drawing</label>
+                        <img src="{{ assessment.image.url }}" alt="Uploaded drawing" class="img-thumbnail" style="max-width: 300px;">
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_doctor_notes" class="form-label fw-semibold">Doctor Notes</label>
+                        <textarea name="doctor_notes" id="id_doctor_notes" rows="4" class="form-control" placeholder="Add your clinical notes...">{{ assessment.doctor_notes }}</textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label for="id_reviewed_status" class="form-label fw-semibold">Review Status</label>
+                        <select name="reviewed_status" id="id_reviewed_status" class="form-select">
+                            <option value="pending" {% if assessment.reviewed_status == "pending" %}selected{% endif %}>Pending</option>
+                            <option value="confirmed" {% if assessment.reviewed_status == "confirmed" %}selected{% endif %}>Confirmed</option>
+                            <option value="dismissed" {% if assessment.reviewed_status == "dismissed" %}selected{% endif %}>Dismissed</option>
+                        </select>
+                    </div>
+
+                    {% include "partials/disclaimer.html" %}
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'doctor:patient_detail' assessment.user.id %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+                        <button type="submit" class="btn btn-gradient"><i class="bi bi-check-lg"></i> Save Review</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

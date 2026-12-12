@@ -1,0 +1,81 @@
+<!-- templates/caretaker/patient_detail.html -->
+{% extends "base.html" %}
+{% block title %}Patient Detail | NeuroScreen{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+        <div class="section-eyebrow mb-1"><i class="bi bi-person-lines-fill"></i> PATIENT RECORD</div>
+        <h4>{{ patient.get_full_name|default:patient.username }}</h4>
+    </div>
+    <a href="{% url 'caretaker:patient_list' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back to My Patients</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Total Screenings</div>
+            <div class="stat-value" style="color: var(--primary);">{{ assessments|length }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Email</div>
+            <div class="fw-medium mt-1">{{ patient.email|default:"—" }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Latest Risk Level</div>
+            <div class="mt-1">
+                {% with latest=assessments.0 %}
+                    {% if latest %}
+                        <span class="badge fs-6
+                            {% if latest.risk_level == 'high' %}risk-badge-high
+                            {% elif latest.risk_level == 'moderate' %}risk-badge-moderate
+                            {% else %}risk-badge-low{% endif %}">
+                            {{ latest.get_risk_level_display }}
+                        </span>
+                    {% else %}
+                        <span class="text-muted-soft">N/A</span>
+                    {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Assessment History</div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th>Date</th><th>Type</th><th>Risk Level</th><th>Confidence</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for a in assessments %}
+                    <tr>
+                        <td>{{ a.created_at|date:"d M Y" }}</td>
+                        <td>{{ a.get_assessment_type_display }}</td>
+                        <td>
+                            <span class="badge
+                                {% if a.risk_level == 'high' %}risk-badge-high
+                                {% elif a.risk_level == 'moderate' %}risk-badge-moderate
+                                {% else %}risk-badge-low{% endif %}">
+                                {{ a.get_risk_level_display }}
+                            </span>
+                        </td>
+                        <td>{% if a.confidence %}{% widthratio a.confidence 1 100 %}%{% else %}—{% endif %}</td>
+                        <td><a href="{% url 'modelapp:result' a.id %}" class="btn btn-sm btn-outline-primary">View</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5">
+                        <div class="empty-state"><i class="bi bi-inbox"></i>No assessments recorded for this patient.</div>
+                    </td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

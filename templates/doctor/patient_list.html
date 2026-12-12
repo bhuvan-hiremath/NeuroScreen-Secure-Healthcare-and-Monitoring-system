@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Patients | NeuroScreen{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="section-eyebrow mb-1"><i class="bi bi-people"></i> CLINICAL RECORDS</div>
+    <h4>Patients</h4>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search by name or email">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th>Patient</th><th>Email</th><th>Total Screenings</th><th>Latest Risk</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for row in patient_rows %}
+                    <tr>
+                        <td class="d-flex align-items-center gap-2">
+                            <div class="avatar-circle" style="width:34px; height:34px; font-size:.85rem;">
+                                {{ row.patient.username|first|upper }}
+                            </div>
+                            {{ row.patient.get_full_name|default:row.patient.username }}
+                        </td>
+                        <td>{{ row.patient.email }}</td>
+                        <td>{{ row.total }}</td>
+                        <td>
+                            {% if row.latest_risk %}
+                                <span class="badge
+                                    {% if row.latest_risk == 'high' %}risk-badge-high
+                                    {% elif row.latest_risk == 'moderate' %}risk-badge-moderate
+                                    {% else %}risk-badge-low{% endif %}">
+                                    {{ row.latest_risk|title }}
+                                </span>
+                            {% else %}
+                                <span class="text-muted-soft">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td><a href="{% url 'doctor:patient_detail' row.patient.id %}" class="btn btn-sm btn-outline-primary">View Details</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5">
+                        <div class="empty-state"><i class="bi bi-inbox"></i>No patients found.</div>
+                    </td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "partials/pagination.html" %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,324 @@
+<!-- templates/partials/home.html -->
+<style>
+    .hero-wrap {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--r-xl, 20px);
+        background: linear-gradient(120deg, var(--primary-dark) 0%, var(--primary) 55%, #6d28d9 130%);
+        color: #fff;
+        padding: 3.25rem 3rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 20px 45px rgba(55,47,168,.22);
+    }
+    .hero-wrap::before {
+        content: "";
+        position: absolute; top: -80px; right: -60px;
+        width: 340px; height: 340px;
+        background: radial-gradient(circle, rgba(255,255,255,.12) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    .hero-wrap::after {
+        content: "";
+        position: absolute; bottom: -120px; left: 20%;
+        width: 380px; height: 380px;
+        background: radial-gradient(circle, rgba(20,184,166,.20) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    .hero-badge {
+        display: inline-flex; align-items: center; gap: .4rem;
+        background: rgba(255,255,255,.14);
+        border: 1px solid rgba(255,255,255,.22);
+        padding: .35rem .8rem;
+        border-radius: 999px;
+        font-size: .74rem; font-weight: 700;
+        letter-spacing: .06em; text-transform: uppercase;
+        color: rgba(255,255,255,.92);
+        position: relative; z-index: 1;
+    }
+    .hero-wrap h1 {
+        font-weight: 800;
+        font-size: 2.5rem;
+        margin: 1rem 0 .9rem;
+        position: relative; z-index: 1;
+        line-height: 1.15;
+    }
+    .hero-wrap p.lead-text {
+        color: rgba(255,255,255,.86);
+        font-size: 1.08rem;
+        max-width: 520px;
+        position: relative; z-index: 1;
+    }
+    .hero-trust-row {
+        display: flex; flex-wrap: wrap; gap: 1.5rem;
+        margin-top: 1.75rem; position: relative; z-index: 1;
+    }
+    .hero-trust-row .trust-item {
+        display: flex; align-items: center; gap: .5rem;
+        font-size: .84rem; color: rgba(255,255,255,.85); font-weight: 500;
+    }
+    .hero-trust-row .trust-item i { color: var(--accent); font-size: 1rem; }
+
+    /* Visual mock panel */
+    .hero-visual {
+        position: relative; z-index: 1;
+        background: rgba(255,255,255,.08);
+        border: 1px solid rgba(255,255,255,.18);
+        border-radius: 16px;
+        padding: 1.25rem;
+        backdrop-filter: blur(6px);
+    }
+    .hero-visual .mock-row {
+        background: rgba(255,255,255,.94);
+        color: var(--text-primary);
+        border-radius: 12px;
+        padding: 1rem 1.1rem;
+        margin-bottom: .8rem;
+        display: flex; align-items: center; justify-content: space-between;
+        box-shadow: 0 6px 16px rgba(0,0,0,.12);
+    }
+    .hero-visual .mock-row:last-child { margin-bottom: 0; }
+    .hero-visual .mock-label { font-size: .78rem; color: var(--text-secondary); font-weight: 600; }
+    .hero-visual .mock-value { font-weight: 800; font-size: 1.15rem; }
+
+    /* Stats strip */
+    .stats-strip {
+        background: var(--surface);
+        border: 1px solid var(--border-soft);
+        border-radius: var(--r-lg, 16px);
+        box-shadow: var(--shadow-sm);
+        padding: 1.5rem 0;
+        margin-bottom: 2.5rem;
+    }
+    .stats-strip .stat-num {
+        font-family: 'Lexend', sans-serif;
+        font-weight: 800; font-size: 1.9rem; color: var(--primary);
+        margin-bottom: .1rem;
+    }
+    .stats-strip .stat-cap { font-size: .8rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+
+    /* Section headers */
+    .section-heading { text-align: center; max-width: 620px; margin: 0 auto 2rem; }
+    .section-heading h2 { font-weight: 800; font-size: 1.75rem; margin-top: .4rem; }
+    .section-heading p { color: var(--text-secondary); }
+
+    /* Feature cards */
+    .feature-card-pro {
+        border: 1px solid var(--border-soft);
+        border-radius: var(--r-lg, 16px);
+        padding: 1.75rem;
+        height: 100%;
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .feature-card-pro:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .feature-card-pro .fi-icon {
+        width: 50px; height: 50px; border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.35rem; color: #fff; margin-bottom: 1.1rem;
+    }
+    .feature-card-pro h5 { font-weight: 700; margin-bottom: .5rem; }
+
+    /* How it works */
+    .step-item { text-align: center; position: relative; padding: 0 1rem; }
+    .step-num {
+        width: 46px; height: 46px; border-radius: 50%;
+        background: var(--primary-light); color: var(--primary);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; margin: 0 auto 1rem; font-size: 1.05rem;
+        border: 2px solid var(--primary);
+    }
+    .step-item h6 { font-weight: 700; margin-bottom: .4rem; }
+    .step-item p { font-size: .88rem; color: var(--text-secondary); margin-bottom: 0; }
+    .step-connector {
+        position: absolute; top: 23px; left: calc(50% + 45px); right: calc(-50% + 45px);
+        height: 2px; background: var(--border);
+    }
+
+    /* CTA band */
+    .cta-band {
+        background: linear-gradient(120deg, #111827, #1f2937);
+        border-radius: var(--r-xl, 20px);
+        padding: 3rem 2.5rem;
+        color: #fff;
+        text-align: center;
+        margin: 3rem 0 1rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .cta-band::before {
+        content: "";
+        position: absolute; top: -60px; right: -40px;
+        width: 240px; height: 240px;
+        background: radial-gradient(circle, rgba(79,70,229,.35) 0%, transparent 70%);
+    }
+    .cta-band h3 { font-weight: 800; position: relative; z-index: 1; }
+    .cta-band p { color: rgba(255,255,255,.7); position: relative; z-index: 1; margin-bottom: 1.5rem; }
+</style>
+
+<!-- Hero -->
+<div class="hero-wrap">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="hero-badge"><i class="bi bi-shield-check"></i> AI-Assisted Clinical Screening</span>
+            <h1><i class="bi bi-activity"></i> NeuroScreen</h1>
+            <p class="lead-text">
+                An AI-assisted screening and care coordination platform built for early Parkinson's and
+                Alzheimer's risk awareness — combining spiral/wave drawing analysis with guided clinical
+                questionnaires, all in one place for patients, caretakers, and doctors.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                {% if user.is_authenticated %}
+                    {% if user.role == "patient" %}
+                        <a href="{% url 'modelapp:start_assessment' %}" class="btn btn-light btn-lg fw-semibold">
+                            <i class="bi bi-plus-circle"></i> Start New Screening
+                        </a>
+                        <a href="{% url 'patient:dashboard' %}" class="btn btn-outline-light btn-lg">Go to Dashboard</a>
+                    {% elif user.role == "caretaker" %}
+                        <a href="{% url 'caretaker:dashboard' %}" class="btn btn-light btn-lg fw-semibold">Go to Dashboard</a>
+                    {% elif user.role == "doctor" %}
+                        <a href="{% url 'doctor:dashboard' %}" class="btn btn-light btn-lg fw-semibold">Go to Dashboard</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'signup' %}" class="btn btn-light btn-lg fw-semibold">Get Started</a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">Login</a>
+                {% endif %}
+            </div>
+
+            <div class="hero-trust-row">
+                <div class="trust-item"><i class="bi bi-patch-check-fill"></i> Clinician-reviewed results</div>
+                <div class="trust-item"><i class="bi bi-lock-fill"></i> Encrypted patient data</div>
+                <div class="trust-item"><i class="bi bi-people-fill"></i> Built for care teams</div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="hero-visual">
+                <div class="mock-row">
+                    <div>
+                        <div class="mock-label">Screening Type</div>
+                        <div class="mock-value">Spiral Drawing Analysis</div>
+                    </div>
+                    <i class="bi bi-pencil-fill fs-4" style="color: var(--primary);"></i>
+                </div>
+                <div class="mock-row">
+                    <div>
+                        <div class="mock-label">Risk Assessment</div>
+                        <div class="mock-value"><span class="badge risk-badge-moderate">Moderate</span></div>
+                    </div>
+                    <i class="bi bi-shield-exclamation fs-4" style="color: var(--warning);"></i>
+                </div>
+                <div class="mock-row">
+                    <div>
+                        <div class="mock-label">Model Confidence</div>
+                        <div class="mock-value">78%</div>
+                    </div>
+                    <i class="bi bi-graph-up-arrow fs-4" style="color: var(--accent);"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats strip -->
+<div class="stats-strip">
+    <div class="row text-center g-3">
+        <div class="col-6 col-md-3">
+            <div class="stat-num">12,400+</div>
+            <div class="stat-cap">Screenings Completed</div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-num">3,150+</div>
+            <div class="stat-cap">Patients Supported</div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-num">210+</div>
+            <div class="stat-cap">Clinicians on Platform</div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-num">24/7</div>
+            <div class="stat-cap">Care Team Access</div>
+        </div>
+    </div>
+</div>
+
+<!-- Features -->
+<div class="section-heading">
+    <div class="section-eyebrow">WHAT NEUROSCREEN OFFERS</div>
+    <h2>Everything your care circle needs, in one platform</h2>
+    <p>Two AI-assisted screening pathways, built-in analytics, and a shared view across patients, caretakers, and doctors.</p>
+</div>
+
+<div class="row g-3 mb-5">
+    <div class="col-md-4">
+        <div class="feature-card-pro">
+            <div class="fi-icon" style="background: linear-gradient(135deg, var(--primary), #7c3aed);">
+                <i class="bi bi-pencil-fill"></i>
+            </div>
+            <h5>Spiral & Wave Analysis</h5>
+            <p class="text-muted-soft mb-0">Upload a hand-drawn spiral or wave and get AI-assisted Parkinson's risk screening in minutes.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-card-pro">
+            <div class="fi-icon" style="background: linear-gradient(135deg, var(--accent), var(--accent-dark, #0d9488));">
+                <i class="bi bi-list-check"></i>
+            </div>
+            <h5>Guided Questionnaires</h5>
+            <p class="text-muted-soft mb-0">Dynamic, easy-to-answer questions covering non-motor symptoms to support Alzheimer's screening.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-card-pro">
+            <div class="fi-icon" style="background: linear-gradient(135deg, var(--warning), #c2410c);">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <h5>Care Team Coordination</h5>
+            <p class="text-muted-soft mb-0">Patients, caretakers, and doctors stay connected around every result, note, and follow-up.</p>
+        </div>
+    </div>
+</div>
+
+<!-- How it works -->
+<div class="section-heading">
+    <div class="section-eyebrow">HOW IT WORKS</div>
+    <h2>From screening to clinical review in three steps</h2>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="step-item">
+            <div class="step-connector d-none d-md-block"></div>
+            <div class="step-num">1</div>
+            <h6>Complete a Screening</h6>
+            <p>Upload a spiral/wave drawing or answer a short guided questionnaire.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="step-item">
+            <div class="step-connector d-none d-md-block"></div>
+            <div class="step-num">2</div>
+            <h6>Get an AI-Assisted Result</h6>
+            <p>Receive a risk level, confidence score, and personalized lifestyle guidance.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="step-item">
+            <div class="step-num">3</div>
+            <h6>Doctor Review</h6>
+            <p>A clinician reviews the result and adds notes visible to you and your caretaker.</p>
+        </div>
+    </div>
+</div>
+
+<!-- CTA band -->
+{% if not user.is_authenticated %}
+<div class="cta-band">
+    <h3>Ready to start your first screening?</h3>
+    <p>Create a free account and get an AI-assisted result in minutes.</p>
+    <a href="{% url 'signup' %}" class="btn btn-gradient btn-lg">
+        <i class="bi bi-arrow-right-circle"></i> Create Your Account
+    </a>
+</div>
+{% endif %}

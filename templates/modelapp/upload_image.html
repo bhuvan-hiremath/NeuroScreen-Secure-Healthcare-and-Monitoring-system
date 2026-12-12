@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Upload Drawing | NeuroScreen{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-body p-4">
+                <div class="section-eyebrow mb-1"><i class="bi bi-image"></i> DRAWING UPLOAD</div>
+                <h4 class="mb-3">Upload Spiral / Wave Drawing</h4>
+                <p class="text-muted-soft">Only PNG, JPG, and JPEG image files are supported.</p>
+
+                <form method="post" enctype="multipart/form-data" id="uploadForm" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_image" class="form-label fw-semibold">Drawing Image</label>
+                        <input type="file"
+                               name="image"
+                               id="id_image"
+                               class="form-control"
+                               accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                               required>
+                        <div class="form-text">Maximum file size: 5 MB.</div>
+                    </div>
+
+                    <div class="mb-3 text-center">
+                        <img id="preview" class="rounded border" style="max-width: 224px; display:none;">
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="id_drawing_type" class="form-label fw-semibold">Drawing Type</label>
+                        <select name="drawing_type" id="id_drawing_type" class="form-select" required>
+                            <option value="spiral">Spiral</option>
+                            <option value="wave">Wave</option>
+                        </select>
+                    </div>
+
+                    <div id="analysisStatus" class="alert alert-info d-none"></div>
+                    <div id="analysisResult" class="mb-3 d-none">
+                        <strong>On-device prediction:</strong> <span id="predLabel"></span>
+                        (<span id="predConfidence"></span>% confidence)
+                    </div>
+
+                    <input type="hidden" name="predicted_class" id="predicted_class">
+                    <input type="hidden" name="confidence" id="confidence">
+
+                    <button type="submit" class="btn btn-gradient" id="submitBtn" disabled>
+                        <i class="bi bi-upload"></i> Submit for Analysis
+                    </button>
+                </form>
+                {% include "partials/disclaimer.html" %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+<script>
+    const MODEL_URL = "https://teachablemachine.withgoogle.com/models/7ybCo0n3m/";
+    let model;
+
+    const fileInput = document.getElementById("id_image");
+    const preview = document.getElementById("preview");
+    const status = document.getElementById("analysisStatus");
+    const resultBox = document.getElementById("analysisResult");
+    const predLabel = document.getElementById("predLabel");
+    const predConfidence = document.getElementById("predConfidence");
+    const predictedClassInput = document.getElementById("predicted_class");
+    const confidenceInput = document.getElementById("confidence");
+    const submitBtn = document.getElementById("submitBtn");
+
+    async function loadModel() {
+        if (!model) {
+            model = await tmImage.load(MODEL_URL + "model.json", MODEL_URL + "metadata.json");
+        }
+        return model;
+    }
+
+    fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+        if (!file) return;
+
+        submitBtn.disabled = true;
+        resultBox.classList.add("d-none");
+        status.classList.remove("d-none", "alert-danger");
+        status.classList.add("alert-info");
+        status.textContent = "Analyzing drawing on-device, please wait...";
+
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "inline-block";
+
+        preview.onload = async () => {
+            try {
+                const m = await loadModel();
+                const predictions = await m.predict(preview);
+                const top = predictions.reduce((a, b) => (a.probability > b.probability ? a : b));
+
+                predLabel.textContent = top.className;
+                predConfidence.textContent = (top.probability * 100).toFixed(1);
+                predictedClassInput.value = top.className;
+                confidenceInput.value = top.probability.toFixed(4);
+
+                resultBox.classList.remove("d-none");
+                status.classList.add("d-none");
+                submitBtn.disabled = false;
+            } catch (err) {
+                status.classList.remove("alert-info");
+                status.classList.add("alert-danger");
+                status.textContent = "Could not analyze the image. Please try a different file.";
+                console.error(err);
+            }
+        };
+    });
+</script>
+{% endblock %}

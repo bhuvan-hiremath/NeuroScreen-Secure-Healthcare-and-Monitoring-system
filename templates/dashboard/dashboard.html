@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Analytics Dashboard | NeuroScreen{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">Live Vitals Dashboard</h2>
+
+    {% if error %}
+    <div class="alert alert-danger" role="alert">
+        Could not fetch data from ThingSpeak: {{ error }}
+    </div>
+    {% endif %}
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card text-center border-danger">
+                <div class="card-body">
+                    <h6 class="card-subtitle text-muted mb-2">Heart Rate</h6>
+                    <p class="display-4 text-danger mb-0">
+                        {{ latest_bpm|default:"--" }} <small class="fs-6">bpm</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card text-center border-primary">
+                <div class="card-body">
+                    <h6 class="card-subtitle text-muted mb-2">Body Temperature</h6>
+                    <p class="display-4 text-primary mb-0">
+                        {{ latest_temp|default:"--" }} <small class="fs-6">&deg;C</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="text-muted small">Last updated: {{ latest_time|default:"N/A" }}</p>
+
+    <div class="card">
+        <div class="card-body">
+            <h6 class="card-title mb-3">Recent Trend</h6>
+            <canvas id="vitalsChart" height="100"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('vitalsChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ labels|safe }},
+            datasets: [
+                {
+                    label: 'Heart Rate (bpm)',
+                    data: {{ bpms|safe }},
+                    borderColor: '#dc3545',
+                    tension: 0.3,
+                    fill: false
+                },
+                {
+                    label: 'Temperature (°C)',
+                    data: {{ temps|safe }},
+                    borderColor: '#0d6efd',
+                    tension: 0.3,
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: false }
+            }
+        }
+    });
+</script>
+{% endblock %}

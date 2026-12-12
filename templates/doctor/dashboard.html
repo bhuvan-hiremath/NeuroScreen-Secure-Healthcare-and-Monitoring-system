@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard | NeuroScreen{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="section-eyebrow mb-1"><i class="bi bi-clipboard2-pulse"></i> CLINICAL OVERVIEW</div>
+    <h4>Welcome, Dr. {{ request.user.get_full_name|default:request.user.username }}</h4>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-label">Total Patients</div>
+            <div class="stat-value" style="color: var(--primary);">{{ total_patients }}</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-label">Pending Reviews</div>
+            <div class="stat-value" style="color: var(--warning);">{{ pending_review_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-label">High Risk Cases</div>
+            <div class="stat-value" style="color: var(--danger);">{{ high_risk_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-label">Notes Added Today</div>
+            <div class="stat-value" style="color: var(--accent);">{{ notes_today }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'doctor:patient_list' %}" class="btn btn-gradient"><i class="bi bi-people me-1"></i> View Patients</a>
+    <a href="{% url 'modelapp:dashboard' %}" class="btn btn-outline-secondary"><i class="bi bi-bar-chart-line me-1"></i> View Analytics</a>
+</div>
+
+<div class="card">
+    <div class="card-header">Assessments Awaiting Review</div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th>Patient</th><th>Date</th><th>Type</th><th>Risk Level</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for a in pending_assessments %}
+                    <tr>
+                        <td>{{ a.user.get_full_name|default:a.user.username }}</td>
+                        <td>{{ a.created_at|date:"d M Y" }}</td>
+                        <td>{{ a.get_assessment_type_display }}</td>
+                        <td>
+                            <span class="badge
+                                {% if a.risk_level == 'high' %}risk-badge-high
+                                {% elif a.risk_level == 'moderate' %}risk-badge-moderate
+                                {% else %}risk-badge-low{% endif %}">
+                                {{ a.get_risk_level_display }}
+                            </span>
+                        </td>
+                        <td><a href="{% url 'doctor:review_assessment' a.id %}" class="btn btn-sm btn-outline-primary">Review</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5">
+                        <div class="empty-state"><i class="bi bi-inbox"></i>No assessments awaiting review.</div>
+                    </td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

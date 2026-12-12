@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Screening Result | NeuroScreen{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <div class="section-eyebrow mb-1"><i class="bi bi-clipboard2-check"></i> RESULT</div>
+                <h4 class="mb-3">{{ assessment.get_assessment_type_display }} Screening Result</h4>
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="badge {% if assessment.risk_level == 'high' %}bg-danger{% elif assessment.risk_level == 'moderate' %}bg-warning text-dark{% else %}bg-success{% endif %} fs-6">
+                        {{ assessment.get_risk_level_display }} Risk
+                    </span>
+                    {% if assessment.confidence %}
+                        <span class="text-muted-soft">{{ assessment.confidence|floatformat:1 }} confidence</span>
+                    {% endif %}
+                </div>
+
+                {% if assessment.image %}
+                    <img src="{{ assessment.image.url }}" class="rounded border mb-3" style="max-width: 200px;">
+                    <p class="mb-1"><strong>Predicted class:</strong> {{ assessment.predicted_class }}</p>
+                {% endif %}
+
+                {% if assessment.score is not None %}
+                    <p class="mb-1"><strong>Symptom score:</strong> {{ assessment.score }}</p>
+                {% endif %}
+
+                <p class="mt-3">{{ assessment.recommendation }}</p>
+            </div>
+        </div>
+
+        {% if linked %}
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <div class="section-eyebrow mb-1"><i class="bi bi-link-45deg"></i> RELATED SCREENING</div>
+                <h5 class="mb-3">{{ linked.get_assessment_type_display }} Screening Result</h5>
+                <span class="badge {% if linked.risk_level == 'high' %}bg-danger{% elif linked.risk_level == 'moderate' %}bg-warning text-dark{% else %}bg-success{% endif %} mb-3">
+                    {{ linked.get_risk_level_display }} Risk
+                </span>
+                {% if linked.image %}
+                    <br><img src="{{ linked.image.url }}" class="rounded border my-2" style="max-width: 160px;">
+                {% endif %}
+                <p>{{ linked.recommendation }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <a href="{% url 'modelapp:start_assessment' %}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-repeat"></i> Start Another Screening
+        </a>
+        {% include "partials/disclaimer.html" %}
+    </div>
+</div>
+{% endblock %}

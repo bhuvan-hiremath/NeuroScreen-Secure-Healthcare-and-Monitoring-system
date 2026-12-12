@@ -1,0 +1,123 @@
+<!-- templates/partials/navbar.html -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'base' %}">
+            <i class="bi bi-activity"></i> NeuroScreen
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarMain">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'base' %}active{% endif %}"
+                       href="{% url 'base' %}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}"
+                       href="{% url 'about' %}">About</a>
+                </li>
+                                <li class="nav-item">
+                    <a class="nav-link"
+                       href="{% url 'modelapp:dashboard' %}">Analytics</a>
+                </li>
+
+                {% if user.is_authenticated %}
+                    {% if user_role == "patient" %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.namespace == 'patient' and request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                               href="{% url 'patient:dashboard' %}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'start_assessment' %}active{% endif %}"
+                               href="{% url 'modelapp:start_assessment' %}">New Screening</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'assessment_history' %}active{% endif %}"
+                               href="{% url 'patient:assessment_history' %}">History</a>
+                        </li>
+
+                    {% elif user_role == "caretaker" %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.namespace == 'caretaker' and request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                               href="{% url 'caretaker:dashboard' %}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.namespace == 'caretaker' and request.resolver_match.url_name == 'patient_list' %}active{% endif %}"
+                               href="{% url 'caretaker:patient_list' %}">My Patients</a>
+                        </li>
+
+                    {% elif user_role == "doctor" %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.namespace == 'doctor' and request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                               href="{% url 'doctor:dashboard' %}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.namespace == 'doctor' and request.resolver_match.url_name == 'patient_list' %}active{% endif %}"
+                               href="{% url 'doctor:patient_list' %}">Patients</a>
+                        </li>
+     
+                    {% endif %}
+
+                    {% if user.is_staff %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'assign_caretaker' %}active{% endif %}"
+                               href="{% url 'caretaker:assign_caretaker' %}">Assign Caretaker</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.app_name == 'admin' %}active{% endif %}"
+                               href="{% url 'admin:index' %}">
+                                <i class="bi bi-gear-fill me-1"></i>Admin
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+
+            <ul class="navbar-nav align-items-lg-center gap-lg-1">
+                {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" id="userMenu"
+                           role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="avatar-circle" style="width:32px;height:32px;font-size:.8rem;">
+                                {{ user.name|default:user.username|first|upper }}
+                            </span>
+                            <span class="d-none d-lg-inline">{{ user.name|default:user.username }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                            <li>
+                                <div class="px-3 py-1">
+                                    <div class="fw-semibold" style="font-size:.88rem;">{{ user.name|default:user.username }}</div>
+                                    <span class="badge badge-role text-white">{{ user_role|default:"user"|title }}</span>
+                                </div>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person-circle me-2"></i>Profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'edit_profile' %}"><i class="bi bi-pencil-square me-2"></i>Edit Profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'change_password' %}"><i class="bi bi-shield-lock me-2"></i>Change Password</a></li>
+                            <li><a class="dropdown-item" href="{% url 'modelapp:live_dashboard' %}"><i class="bi bi-speedometer2 me-2"></i>Main Dashboard</a></li>
+                            <li><a class="dropdown-item" href="{% url 'user_list' %}"><i class="bi bi-chat-dots me-2"></i>Messages</a></li>
+                            <li><a class="dropdown-item" href="{% url 'feedback' %}"><i class="bi bi-chat-square-text me-2"></i>Feedback</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">Login</a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <a class="btn btn-gradient btn-sm" href="{% url 'signup' %}">Get Started</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

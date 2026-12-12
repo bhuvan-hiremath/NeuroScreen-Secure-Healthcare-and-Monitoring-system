@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Screening Questionnaire | NeuroScreen{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <div class="section-eyebrow mb-1"><i class="bi bi-list-check"></i> QUESTIONNAIRE</div>
+                <h4 class="mb-3">Early Parkinson's Awareness &amp; Non-Motor Symptoms Questionnaire</h4>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if prev_id %}<input type="hidden" name="prev" value="{{ prev_id }}">{% endif %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">1. Have you noticed a reduced sense of smell?</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_1" value="yes" id="q1yes" required>
+                            <label class="form-check-label" for="q1yes">Yes</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_1" value="no" id="q1no">
+                            <label class="form-check-label" for="q1no">No</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">2. How would you describe your usual urine color?</label>
+                        <select name="question_2" class="form-select" required>
+                            <option value="" disabled selected>Select an answer</option>
+                            <option value="pale_yellow">Pale yellow</option>
+                            <option value="dark_yellow">Dark yellow</option>
+                            <option value="amber_brown">Amber / brown</option>
+                            <option value="other">Other / not sure</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">3. Do you experience constipation or infrequent bowel movements?</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_3" value="yes" id="q3yes" required>
+                            <label class="form-check-label" for="q3yes">Yes</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_3" value="no" id="q3no">
+                            <label class="form-check-label" for="q3no">No</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">4. Have you noticed a resting tremor in your hand, arm, or leg?</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_4" value="yes" id="q4yes" required>
+                            <label class="form-check-label" for="q4yes">Yes</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_4" value="no" id="q4no">
+                            <label class="form-check-label" for="q4no">No</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">5. Has your handwriting become noticeably smaller over time?</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_5" value="yes" id="q5yes" required>
+                            <label class="form-check-label" for="q5yes">Yes</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="question_5" value="no" id="q5no">
+                            <label class="form-check-label" for="q5no">No</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">6. On a scale of 0–10, how would you rate your sleep quality over the past week?</label>
+                        <input type="range" class="form-range" min="0" max="10" name="question_6" value="5">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">7. Any additional symptoms you'd like to note?</label>
+                        <input type="text" name="question_7" class="form-control" placeholder="Optional">
+                    </div>
+
+                    <button type="submit" class="btn btn-gradient">
+                        <i class="bi bi-check-circle"></i> Submit Questionnaire
+                    </button>
+                </form>
+                {% include "partials/disclaimer.html" %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
